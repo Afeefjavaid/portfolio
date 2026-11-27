@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Static multi-page portfolio with one Vercel serverless function (api/chat.js).",
   "scripts": {
+    "start": "node server.js",
     "test": "node --test api/*.test.js"
   }
 }

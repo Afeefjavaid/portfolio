@@ -41,23 +41,28 @@ export default async function handler(req, res) {
     at: new Date().toISOString()
   }));
 
-  // TODO: To receive messages in your inbox, add an email service:
-  // 1. Sign up for Resend (https://resend.com) — free tier sends 100 emails/day
-  // 2. Set RESEND_API_KEY in Vercel > Settings > Environment Variables
-  // 3. Uncomment the block below:
-  //
-  // if (process.env.RESEND_API_KEY) {
-  //   await fetch('https://api.resend.com/emails', {
-  //     method: 'POST',
-  //     headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-  //     body: JSON.stringify({
-  //       from: 'Portfolio <onboarding@resend.dev>',
-  //       to: 'afeefmalik770@gmail.com',
-  //       subject: `Portfolio contact from ${name.trim()}`,
-  //       text: `From: ${name.trim()} (${email.trim()})\n\n${message.trim()}`
-  //     })
-  //   });
-  // }
+  // Forward messages to your inbox via Resend (free tier: 100 emails/day).
+  // Set RESEND_API_KEY in Vercel > Settings > Environment Variables.
+  // Sign up at https://resend.com to get your API key.
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const emailRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: 'Portfolio <onboarding@resend.dev>',
+          to: 'afeefmalik770@gmail.com',
+          subject: `Portfolio contact from ${name.trim()}`,
+          text: `From: ${name.trim()} (${email.trim()})\n\n${message.trim()}`
+        })
+      });
+      if (!emailRes.ok) {
+        console.error('RESEND_ERROR', await emailRes.text());
+      }
+    } catch (emailErr) {
+      console.error('RESEND_ERROR', emailErr.message);
+    }
+  }
 
   return res.status(200).json({ ok: true });
 }
