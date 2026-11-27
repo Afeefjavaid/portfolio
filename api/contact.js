@@ -54,7 +54,7 @@ export default async function handler(req, res) {
       headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: 'Portfolio <onboarding@resend.dev>',
-        to: 'afeefmalik770@gmail.com',
+        to: process.env.CONTACT_TO_EMAIL || 'work23081@gmail.com',
         reply_to: email.trim(),
         subject: `Portfolio contact from ${name.trim()}`,
         text: `From: ${name.trim()} (${email.trim()})\n\n${message.trim()}`
