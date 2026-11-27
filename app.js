@@ -138,9 +138,23 @@ if (contactForm) {
         signal: AbortSignal.timeout(10000)
       });
       if (r.ok) {
-        status.textContent = 'Message sent! I will reply within a day or two.';
-        status.className = 'form-status success';
-        contactForm.reset();
+        const resData = await r.json().catch(() => ({}));
+        if (resData.emailed === false) {
+          const subject = encodeURIComponent(`Portfolio message from ${data.name.trim()}`);
+          const body = encodeURIComponent(`From: ${data.name.trim()} (${data.email.trim()})\n\n${data.message.trim()}`);
+          const mailto = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+          status.textContent = 'Opening your email app to send this message… ';
+          const a = document.createElement('a');
+          a.href = mailto;
+          a.textContent = `Or email ${PROFILE.email}`;
+          status.append(a);
+          status.className = 'form-status success';
+          location.href = mailto;
+        } else {
+          status.textContent = 'Message sent! I will reply within a day or two.';
+          status.className = 'form-status success';
+          contactForm.reset();
+        }
       } else if (r.status === 404 || r.status === 405) {
         const subject = encodeURIComponent(`Portfolio message from ${data.name.trim()}`);
         const body = encodeURIComponent(`From: ${data.name.trim()} (${data.email.trim()})\n\n${data.message.trim()}`);

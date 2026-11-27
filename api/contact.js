@@ -44,25 +44,30 @@ export default async function handler(req, res) {
   // Forward messages to your inbox via Resend (free tier: 100 emails/day).
   // Set RESEND_API_KEY in Vercel > Settings > Environment Variables.
   // Sign up at https://resend.com to get your API key.
-  if (process.env.RESEND_API_KEY) {
-    try {
-      const emailRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from: 'Portfolio <onboarding@resend.dev>',
-          to: 'afeefmalik770@gmail.com',
-          subject: `Portfolio contact from ${name.trim()}`,
-          text: `From: ${name.trim()} (${email.trim()})\n\n${message.trim()}`
-        })
-      });
-      if (!emailRes.ok) {
-        console.error('RESEND_ERROR', await emailRes.text());
-      }
-    } catch (emailErr) {
-      console.error('RESEND_ERROR', emailErr.message);
-    }
+  if (!process.env.RESEND_API_KEY) {
+    return res.status(200).json({ ok: true, emailed: false });
   }
 
-  return res.status(200).json({ ok: true });
+  try {
+    const emailRes = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: 'Portfolio <onboarding@resend.dev>',
+        to: 'afeefmalik770@gmail.com',
+        reply_to: email.trim(),
+        subject: `Portfolio contact from ${name.trim()}`,
+        text: `From: ${name.trim()} (${email.trim()})\n\n${message.trim()}`
+      })
+    });
+    if (!emailRes.ok) {
+      console.error('RESEND_ERROR', await emailRes.text());
+      return res.status(502).json({ error: 'Email delivery failed. Please email me directly.' });
+    }
+  } catch (emailErr) {
+    console.error('RESEND_ERROR', emailErr.message);
+    return res.status(502).json({ error: 'Email delivery failed. Please email me directly.' });
+  }
+
+  return res.status(200).json({ ok: true, emailed: true });
 }
