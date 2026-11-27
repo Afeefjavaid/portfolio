@@ -8,7 +8,7 @@ export const PROFILE = {
   name: 'Afeef Javaid',
   email: 'afeefmalik770@gmail.com',
   phone: '+92 317 714 1617',
-  linkedin: 'https://www.linkedin.com/in/afeefjavaid',
+  linkedin: 'https://www.linkedin.com/in/afeef-javaid',
   github: 'https://github.com/Afeefjavaid',
   site: 'https://afeef-portfolio-five.vercel.app',
 
